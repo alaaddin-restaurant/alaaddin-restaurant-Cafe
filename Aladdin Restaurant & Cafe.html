@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aladdin Restaurant & Cafe | Experience the Magic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --midnight: #0f172a;
+            --navy: #1e3a5f;
+            --royal-blue: #1e40af;
+            --gold: #d4af37;
+            --gold-light: #f0d878;
+            --cream: #faf8f3;
+            --sand: #e8dcc4;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --magic-glow: rgba(212, 175, 55, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--midnight); color: var(--cream); overflow-x: hidden; }
+        #magicCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--midnight); }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 5px; }
+        .navbar { position: fixed; top: 0; width: 100%; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; z-index: 1000; transition: all 0.4s ease; background: transparent; }
+        .navbar.scrolled { background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px); box-shadow: 0 4px 30px rgba(0,0,0,0.3); padding: 0.8rem 5%; }
+        .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .nav-logo img { height: 50px; width: auto; filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.5)); transition: transform 0.3s ease; }
+        .nav-logo:hover img { transform: scale(1.1) rotate(-5deg); }
+        .nav-logo span { font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 700; color: var(--gold); text-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--cream); font-weight: 500; font-size: 0.95rem; position: relative; transition: color 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--gold); transition: width 0.3s ease; box-shadow: 0 0 10px var(--gold); }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover::after { width: 100%; }
+        .mobile-menu-btn { display: none; background: none; border: none; color: var(--gold); font-size: 1.5rem; cursor: pointer; }
+        .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 2rem; }
+        .hero-content { text-align: center; z-index: 2; max-width: 900px; animation: fadeInUp 1.2s ease; }
+        .hero-logo { width: 180px; height: 180px; margin: 0 auto 2rem; position: relative; }
+        .hero-logo::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; background: conic-gradient(from 0deg, transparent, var(--gold), transparent); animation: rotate 4s linear infinite; opacity: 0.6; }
+        .hero-logo img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 1; filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.6)); }
+        .hero h1 { font-family: 'Cinzel', serif; font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; margin-bottom: 1rem; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: none; filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.3)); letter-spacing: 2px; }
+        .hero-subtitle { font-family: 'Playfair Display', serif; font-size: clamp(1.1rem, 2.5vw, 1.5rem); color: var(--sand); margin-bottom: 2rem; font-style: italic; opacity: 0.9; }
+        .hero-location { display: inline-flex; align-items: center; gap: 8px; color: var(--gold-light); font-size: 1rem; margin-bottom: 2.5rem; padding: 0.5rem 1.5rem; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 50px; background: rgba(212, 175, 55, 0.05); }
+        .hero-buttons { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+        .btn { padding: 1rem 2.5rem; border-radius: 50px; font-weight: 600; text-decoration: none; text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; transition: all 0.4s ease; position: relative; overflow: hidden; border: 2px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+        .btn-primary { background: linear-gradient(135deg, var(--gold), #b8941f); color: var(--midnight); box-shadow: 0 4px 30px rgba(212, 175, 55, 0.4); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(212, 175, 55, 0.6); }
+        .btn-outline { border-color: var(--gold); color: var(--gold); background: transparent; }
+        .btn-outline:hover { background: var(--gold); color: var(--midnight); transform: translateY(-3px); box-shadow: 0 10px 40px rgba(212, 175, 55, 0.3); }
+        .particles { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; overflow: hidden; }
+        .particle { position: absolute; width: 4px; height: 4px; background: var(--gold); border-radius: 50%; opacity: 0; animation: float 15s infinite; box-shadow: 0 0 10px var(--gold); }
+        section { padding: 6rem 5%; position: relative; }
+        .section-header { text-align: center; margin-bottom: 4rem; position: relative; }
+        .section-header h2 { font-family: 'Cinzel', serif; font-size: clamp(2rem, 4vw, 3rem); color: var(--gold); margin-bottom: 1rem; position: relative; display: inline-block; }
+        .section-header h2::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+        .section-header p { color: var(--sand); font-size: 1.1rem; max-width: 600px; margin: 1.5rem auto 0; }
+        .magic-stars { color: var(--gold); font-size: 1.2rem; letter-spacing: 10px; margin-bottom: 0.5rem; }
+        .about { background: linear-gradient(180deg, rgba(30, 58, 95, 0.3) 0%, transparent 100%); }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; max-width: 1200px; margin: 0 auto; }
+        .about-image { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        .about-image::before { content: ''; position: absolute; inset: 0; border: 2px solid var(--gold); border-radius: 20px; transform: translate(15px, 15px); z-index: -1; opacity: 0.5; }
+        .about-image img { width: 100%; height: 500px; object-fit: cover; transition: transform 0.5s ease; }
+        .about-image:hover img { transform: scale(1.05); }
+        .about-content h3 { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--gold); margin-bottom: 1.5rem; }
+        .about-content p { color: var(--sand); line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem; }
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 3rem; }
+        .feature { text-align: center; padding: 2rem; background: rgba(255,255,255,0.03); border-radius: 15px; border: 1px solid rgba(212, 175, 55, 0.1); transition: all 0.4s ease; }
+        .feature:hover { transform: translateY(-10px); border-color: var(--gold); box-shadow: 0 10px 40px rgba(212, 175, 55, 0.1); }
+        .feature i { font-size: 2.5rem; color: var(--gold); margin-bottom: 1rem; }
+        .feature h4 { font-family: 'Cinzel', serif; margin-bottom: 0.5rem; color: var(--cream); }
+        .feature p { font-size: 0.9rem; color: var(--text-light); }
+        .menu-section { background: linear-gradient(180deg, var(--midnight) 0%, rgba(30, 58, 95, 0.4) 50%, var(--midnight) 100%); }
+        .menu-tabs { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap; }
+        .menu-tab { padding: 0.8rem 1.8rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(212, 175, 55, 0.2); color: var(--sand); border-radius: 50px; cursor: pointer; transition: all 0.3s ease; font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 0.9rem; }
+        .menu-tab:hover, .menu-tab.active { background: var(--gold); color: var(--midnight); border-color: var(--gold); box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; max-width: 1400px; margin: 0 auto; }
+        .menu-category { display: none; }
+        .menu-category.active { display: contents; }
+        .menu-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(212, 175, 55, 0.1); border-radius: 15px; padding: 1.5rem; transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .menu-item::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, var(--gold), transparent); transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; }
+        .menu-item:hover { transform: translateY(-5px); border-color: rgba(212, 175, 55, 0.3); box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+        .menu-item:hover::before { transform: scaleX(1); }
+        .menu-item-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem; }
+        .menu-item-name { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--cream); font-weight: 600; }
+        .menu-item-arabic { font-size: 0.85rem; color: var(--gold-light); margin-top: 0.2rem; font-family: 'Poppins', sans-serif; }
+        .menu-item-price { font-family: 'Cinzel', serif; font-size: 1.2rem; color: var(--gold); font-weight: 700; white-space: nowrap; margin-left: 1rem; }
+        .menu-item-desc { color: var(--text-light); font-size: 0.9rem; line-height: 1.5; }
+        .menu-category-title { grid-column: 1 / -1; text-align: center; margin: 2rem 0 1rem; position: relative; }
+        .menu-category-title h3 { font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--gold); display: inline-block; padding: 0 2rem; background: var(--midnight); position: relative; z-index: 1; }
+        .menu-category-title::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+        .gallery { background: linear-gradient(180deg, transparent 0%, rgba(30, 58, 95, 0.2) 100%); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; max-width: 1400px; margin: 0 auto; }
+        .gallery-item { position: relative; border-radius: 15px; overflow: hidden; aspect-ratio: 1; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, transparent 60%); display: flex; align-items: flex-end; padding: 1.5rem; opacity: 0; transition: opacity 0.3s ease; }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay h4 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.2rem; }
+        .location { background: linear-gradient(180deg, rgba(30, 58, 95, 0.3) 0%, var(--midnight) 100%); }
+        .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; max-width: 1200px; margin: 0 auto; align-items: center; }
+        .location-info { padding: 2rem; }
+        .location-info h3 { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--gold); margin-bottom: 1.5rem; }
+        .location-detail { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 10px; border-left: 3px solid var(--gold); }
+        .location-detail i { color: var(--gold); font-size: 1.2rem; margin-top: 0.2rem; }
+        .location-detail div strong { color: var(--cream); display: block; margin-bottom: 0.3rem; }
+        .location-detail div span { color: var(--sand); font-size: 0.95rem; }
+        .map-container { border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); border: 2px solid rgba(212, 175, 55, 0.2); height: 450px; }
+        .map-container iframe { width: 100%; height: 100%; border: none; }
+        .contact { background: var(--midnight); }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; max-width: 1200px; margin: 0 auto; }
+        .contact-form { background: rgba(255,255,255,0.03); padding: 3rem; border-radius: 20px; border: 1px solid rgba(212, 175, 55, 0.1); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: var(--gold); font-weight: 500; }
+        .form-group input, .form-group textarea { width: 100%; padding: 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 10px; color: var(--cream); font-family: 'Poppins', sans-serif; transition: all 0.3s ease; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 15px rgba(212, 175, 55, 0.1); }
+        .contact-info-side h3 { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--gold); margin-bottom: 1.5rem; }
+        .contact-info-side p { color: var(--sand); line-height: 1.8; margin-bottom: 2rem; }
+        .social-links { display: flex; gap: 1rem; margin-top: 2rem; }
+        .social-links a { width: 50px; height: 50px; border-radius: 50%; background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.2rem; transition: all 0.3s ease; text-decoration: none; }
+        .social-links a:hover { background: var(--gold); color: var(--midnight); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3); }
+        footer { background: rgba(0,0,0,0.3); padding: 3rem 5%; text-align: center; border-top: 1px solid rgba(212, 175, 55, 0.1); }
+        .footer-logo { width: 100px; height: 100px; margin: 0 auto 1.5rem; opacity: 0.8; }
+        .footer-logo img { width: 100%; height: 100%; object-fit: contain; }
+        footer p { color: var(--text-light); margin-bottom: 0.5rem; }
+        footer .gold-text { color: var(--gold); font-family: 'Cinzel', serif; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes float { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-100vh) scale(1.5); opacity: 0; } }
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        @media (max-width: 968px) {
+            .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: rgba(15, 23, 42, 0.98); flex-direction: column; padding: 2rem; gap: 1.5rem; }
+            .nav-links.active { display: flex; }
+            .mobile-menu-btn { display: block; }
+            .about-grid, .location-grid, .contact-grid { grid-template-columns: 1fr; }
+            .features { grid-template-columns: 1fr; }
+            .menu-grid { grid-template-columns: 1fr; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .btn { width: 100%; max-width: 300px; justify-content: center; }
+        }
+        .loader { position: fixed; inset: 0; background: var(--midnight); z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s ease; }
+        .loader.hidden { opacity: 0; pointer-events: none; }
+        .loader-content { text-align: center; }
+        .loader-logo { width: 150px; height: 150px; animation: pulse 2s ease infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } }
+        .glow-text { text-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+        .magic-border { position: relative; }
+        .magic-border::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; background: linear-gradient(45deg, var(--gold), transparent, var(--gold)); z-index: -1; opacity: 0; transition: opacity 0.3s ease; }
+        .magic-border:hover::after { opacity: 1; }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-content">
+            <img src="logo.jpeg" alt="Aladdin Logo" class="loader-logo">
+            <p style="color: var(--gold); margin-top: 1rem; font-family: 'Cinzel', serif;">Loading the Magic...</p>
+        </div>
+    </div>
+
+    <!-- Magic Background Canvas -->
+    <canvas id="magicCanvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <a href="#" class="nav-logo">
+            <img src="logo.jpeg" alt="Aladdin Logo">
+            <span>Alaaddin Restaurant & Cafe</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#location">Location</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="particles" id="particles"></div>
+        <div class="hero-content">
+            <div class="hero-logo">
+                <img src="logo.jpeg" alt="Aladdin Restaurant & Cafe Logo">
+            </div>
+            <h1>Aladdin Restaurant & Cafe</h1>
+            <p class="hero-subtitle">"Where Every Dish is a Wish Come True"</p>
+            <div class="hero-location">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Egypt</span>
+            </div>
+            <div class="hero-buttons">
+                <a href="#menu" class="btn btn-primary">
+                    <i class="fas fa-utensils"></i> Explore Menu
+                </a>
+                <a href="#location" class="btn btn-outline">
+                    <i class="fas fa-location-arrow"></i> Find Us
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="section-header reveal">
+            <div class="magic-stars">✦ ✦ ✦</div>
+            <h2>Our Story</h2>
+            <p>Step into a world of enchantment where authentic flavors meet magical ambiance</p>
+        </div>
+        <div class="about-grid">
+            <div class="about-image reveal">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80" alt="Aladdin Restaurant Interior">
+            </div>
+            <div class="about-content reveal">
+                <h3>A Magical Dining Experience</h3>
+                <p>Welcome to Aladdin Restaurant & Cafe, where the mystical charm of Arabian Nights meets contemporary culinary excellence. Nestled in the heart of Egypt, our cafe is a sanctuary for food lovers seeking an unforgettable journey through flavor.</p>
+                <p>From our signature grills to our enchanting beverages, every item on our menu is crafted with passion and the finest ingredients. Whether you're here for a romantic dinner, a family gathering, or a casual coffee with friends, Aladdin promises an experience that will transport you to a world of wonder.</p>
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-fire"></i>
+                        <h4>Fresh Grills</h4>
+                        <p>Authentic charcoal-grilled specialties</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-mug-hot"></i>
+                        <h4>Premium Coffee</h4>
+                        <p>Artisan espresso & Turkish coffee</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-magic"></i>
+                        <h4>Unique Atmosphere</h4>
+                        <p>Magical Arabian Nights theme</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section class="menu-section" id="menu">
+        <div class="section-header reveal">
+            <div class="magic-stars">✦ ✦ ✦</div>
+            <h2>Our Magical Menu</h2>
+            <p>Discover a treasure trove of flavors from around the world</p>
+        </div>
+
+        <div class="menu-tabs reveal" id="menuTabs">
+            <button class="menu-tab active" data-category="all">All</button>
+            <button class="menu-tab" data-category="appetizers">Appetizers</button>
+            <button class="menu-tab" data-category="main">Main Courses</button>
+            <button class="menu-tab" data-category="grills">Grills</button>
+            <button class="menu-tab" data-category="pizza">Pizza & Pasta</button>
+            <button class="menu-tab" data-category="breakfast">Breakfast</button>
+            <button class="menu-tab" data-category="desserts">Desserts</button>
+            <button class="menu-tab" data-category="drinks">Drinks</button>
+            <button class="menu-tab" data-category="hookah">Hookah</button>
+        </div>
+
+        <div class="menu-grid" id="menuGrid">
+<!-- Appetizers -->
+            <div class="menu-category active" data-category="appetizers">
+                <div class="menu-category-title"><h3>Oriental Appetizers</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mombar</div><div class="menu-item-arabic">ممبار</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hawawshi Beef</div><div class="menu-item-arabic">حواوشى لحمة</div></div><div class="menu-item-price">184 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Samboosak Beef</div><div class="menu-item-arabic">سمبوسك لحمة</div></div><div class="menu-item-price">105 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Samboosak Cheese</div><div class="menu-item-arabic">سمبوسك جبنة</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Oriental Sausage</div><div class="menu-item-arabic">سجق شرقى</div></div><div class="menu-item-price">210 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Oriental Appetizers Mix</div><div class="menu-item-arabic">مكس مقبلات شرقى</div></div><div class="menu-item-price">326 EGP</div></div></div>
+                
+                <div class="menu-category-title"><h3>West Appetizers</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Strips</div><div class="menu-item-arabic">تشكن ستربس</div></div><div class="menu-item-price">111 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Texas Fries</div><div class="menu-item-arabic">تكساس فرايز</div></div><div class="menu-item-price">142 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Fried Mozzarella</div><div class="menu-item-arabic">فرايد موزريلا</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Onion Rings</div><div class="menu-item-arabic">حلقات بصل</div></div><div class="menu-item-price">69 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Jalapeno Shrimp</div><div class="menu-item-arabic">جمبرى هالابينو</div></div><div class="menu-item-price">226 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cheese Fries</div><div class="menu-item-arabic">تشيز فرايز</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Quesadilla</div><div class="menu-item-arabic">تشكن كساديا</div></div><div class="menu-item-price">168 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Beef Nachos</div><div class="menu-item-arabic">بيف ناتشوز</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Plain Fries</div><div class="menu-item-arabic">فرايز</div></div><div class="menu-item-price">37 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">West Appetizers Mix</div><div class="menu-item-arabic">مكس مقبلات غربى</div></div><div class="menu-item-price">247 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Soups</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Cream Soup</div><div class="menu-item-arabic">شوربة دجاج كريمة</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mushroom Cream Soup</div><div class="menu-item-arabic">شورية مشروم كريمة</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Mushroom Cream Soup</div><div class="menu-item-arabic">شورية دجاج مشروم كريمة</div></div><div class="menu-item-price">95 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Orzo Soup</div><div class="menu-item-arabic">شورية لسان عصفور</div></div><div class="menu-item-price">48 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Seafood Soup</div><div class="menu-item-arabic">شورية سى فود</div></div><div class="menu-item-price">158 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Shrimp Soup</div><div class="menu-item-arabic">شورية جمبرى</div></div><div class="menu-item-price">189 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Salads</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Ranch</div><div class="menu-item-arabic">تشكن رانش</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Caesar</div><div class="menu-item-arabic">تشكن سيزار</div></div><div class="menu-item-price">104 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Greek Salad</div><div class="menu-item-arabic">سلطة يونانى</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Explosion Texas Shrimp</div><div class="menu-item-arabic">تكساس جمبرى اكسبلوشن</div></div><div class="menu-item-price">221 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Green Salad</div><div class="menu-item-arabic">سلطة خضراء</div></div><div class="menu-item-price">35 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Seasoned Tomatoes</div><div class="menu-item-arabic">طماطم متبلة</div></div><div class="menu-item-price">21 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Coleslaw</div><div class="menu-item-arabic">كول سلو</div></div><div class="menu-item-price">58 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Yogurt Salad</div><div class="menu-item-arabic">سلطة زبادى</div></div><div class="menu-item-price">32 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Tahini</div><div class="menu-item-arabic">طحينة</div></div><div class="menu-item-price">32 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Aladdin Salad</div><div class="menu-item-arabic">سلطة علاء الدين</div></div><div class="menu-item-price">252 EGP</div></div></div>
+            </div>
+
+            <!-- Main Courses -->
+            <div class="menu-category" data-category="main">
+                <div class="menu-category-title"><h3>Chicken Courses</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Picatta</div><div class="menu-item-arabic">تشكن بيكاتا</div></div><div class="menu-item-price">289 EGP</div></div><div class="menu-item-desc">Cooked chicken breasts with creamy mushroom sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Fajita</div><div class="menu-item-arabic">تشكن فاهيتا</div></div><div class="menu-item-price">279 EGP</div></div><div class="menu-item-desc">Grilled chicken breasts with vegetables, mushrooms and mexican sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cordon Bleu</div><div class="menu-item-arabic">كوردن بلو</div></div><div class="menu-item-price">310 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Parmesan</div><div class="menu-item-arabic">تشكن بارميزان</div></div><div class="menu-item-price">300 EGP</div></div><div class="menu-item-desc">Crispy chicken breasts with parmesan and basil sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Lemon</div><div class="menu-item-arabic">تشكن ليمون</div></div><div class="menu-item-price">284 EGP</div></div><div class="menu-item-desc">Cooked chicken breasts with lemon sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Tandoori Chicken</div><div class="menu-item-arabic">تندورى تشكن</div></div><div class="menu-item-price">268 EGP</div></div><div class="menu-item-desc">Grilled shish tawook with spicy tandoori sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Roquefort</div><div class="menu-item-arabic">تشكن ريكفورد</div></div><div class="menu-item-price">310 EGP</div></div><div class="menu-item-desc">Crispy chicken breasts with roquefort sauce</div></div>
+
+                <div class="menu-category-title"><h3>Beef Courses</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Beef Steak</div><div class="menu-item-arabic">بيف ستيك</div></div><div class="menu-item-price">326 EGP</div></div><div class="menu-item-desc">Grilled steak with your choice of favorite sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Surf and Turf</div><div class="menu-item-arabic">سرف اند ترف</div></div><div class="menu-item-price">415 EGP</div></div><div class="menu-item-desc">Steak topped with shrimp and roquefort sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Beef Picatta Mushroom</div><div class="menu-item-arabic">بيف بيكاتا مشروم</div></div><div class="menu-item-price">394 EGP</div></div><div class="menu-item-desc">Veal slices with mushroom sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Manozo Fillet</div><div class="menu-item-arabic">مانزو فيليه</div></div><div class="menu-item-price">352 EGP</div></div><div class="menu-item-desc">Pan-seared fillet mignon with vegetables and demi-glace sauce</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Escallope Pane</div><div class="menu-item-arabic">سكالوب بانية</div></div><div class="menu-item-price">345 EGP</div></div><div class="menu-item-desc">Steak topped pane</div></div>
+
+                <div class="menu-category-title"><h3>Tagines</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Stuffed Grape Leaves With Meat</div><div class="menu-item-arabic">ورق عنب لحم</div></div><div class="menu-item-price">368 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Meat Fatteh</div><div class="menu-item-arabic">فتة لحم</div></div><div class="menu-item-price">326 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Molokhia Tagine With Meat</div><div class="menu-item-arabic">طاجن ملوخية باللحمة</div></div><div class="menu-item-price">321 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Molokhia Tagine With Shrimp</div><div class="menu-item-arabic">طاجن ملوخية بالجمبرى</div></div><div class="menu-item-price">368 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Sandwiches</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cordon Bleu</div><div class="menu-item-arabic">كوردن بلو</div></div><div class="menu-item-price">158 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Crispy Chicken Zinger</div><div class="menu-item-arabic">كرسبى تشكن زنجر</div></div><div class="menu-item-price">142 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Fried Shrimp</div><div class="menu-item-arabic">جمبرى فرايد</div></div><div class="menu-item-price">168 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Grilled Chicken With Mushroom</div><div class="menu-item-arabic">دجاج مشوى مع الماشروم</div></div><div class="menu-item-price">147 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Grilled Kofta Wrap</div><div class="menu-item-arabic">راب كفتة مشوية</div></div><div class="menu-item-price">137 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Sheesh Tawooq Wrap</div><div class="menu-item-arabic">راب شيش طاووق</div></div><div class="menu-item-price">153 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Fahita Wrap</div><div class="menu-item-arabic">راب فاهيتا</div></div><div class="menu-item-price">147 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Classic Beef Burger</div><div class="menu-item-arabic">كلاسيك بيف برجر</div></div><div class="menu-item-price">147 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cheese Beef Burger</div><div class="menu-item-arabic">تشيز بيف برجر</div></div><div class="menu-item-price">189 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Alaaddin Burger</div><div class="menu-item-arabic">برجر علاء الدين</div></div><div class="menu-item-price">252 EGP</div></div></div>
+            </div>
+
+            <!-- Grills -->
+            <div class="menu-category" data-category="grills">
+                <div class="menu-category-title"><h3>Grills</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kabab and Kofta</div><div class="menu-item-arabic">كباب وكفتة</div></div><div class="menu-item-price">321 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Sheesh and Kofta</div><div class="menu-item-arabic">شيش وكفتة</div></div><div class="menu-item-price">310 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Grilled Kofta</div><div class="menu-item-arabic">كفتة مشوية</div></div><div class="menu-item-price">300 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Sheesh Tawooq</div><div class="menu-item-arabic">شيش طاووق</div></div><div class="menu-item-price">289 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Grilled Kabab</div><div class="menu-item-arabic">كباب مشوى</div></div><div class="menu-item-price">447 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Half Grilled Chicken</div><div class="menu-item-arabic">نص دجاج مشوى</div></div><div class="menu-item-price">305 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mix Grill</div><div class="menu-item-arabic">مكس جريل</div></div><div class="menu-item-price">326 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mix Grill Special</div><div class="menu-item-arabic">مكس جريل سبيشال</div></div><div class="menu-item-price">515 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Grilled Lamb Chops</div><div class="menu-item-arabic">ريش مشوية</div></div><div class="menu-item-price">536 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Tray for 3 People</div><div class="menu-item-arabic">صينية 3 أفراد</div></div><div class="menu-item-price">1155 EGP</div></div><div class="menu-item-desc">3 pcs kofta, 3 pcs sheesh, 3 pcs chicken breasts, 6 pcs grape leaves, 3 pcs samboosak, 3 pcs mombar</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Tray for 5 People</div><div class="menu-item-arabic">صينية 5 أفراد</div></div><div class="menu-item-price">1560 EGP</div></div><div class="menu-item-desc">5 pcs kofta, 5 pcs sheesh, 8 pcs kabab, whole chicken, 5 pcs grape leaves, 5 pcs samboosak</div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Alaaddin Tray</div><div class="menu-item-arabic">صينية علاء الدين</div></div><div class="menu-item-price">3255 EGP</div></div><div class="menu-item-desc">8 pcs kofta, 8 pcs sheesh, 8 pcs kabab, whole chicken, 6 pcs lamb chops, 8 pcs mombar, 10 pcs grape leaves, 8 pcs samboosak</div></div>
+            </div>
+
+            <!-- Pizza & Pasta -->
+            <div class="menu-category" data-category="pizza">
+                <div class="menu-category-title"><h3>Pizza</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Margherita Pizza</div><div class="menu-item-arabic">بيتزا مارجريتا</div></div><div class="menu-item-price">121 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cheese Lovers Pizza</div><div class="menu-item-arabic">بيتزا تشيز لافر</div></div><div class="menu-item-price">179 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Vegetables Pizza</div><div class="menu-item-arabic">بيتزا خضار</div></div><div class="menu-item-price">132 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Seafood Pizza</div><div class="menu-item-arabic">بيتزا سى فود</div></div><div class="menu-item-price">205 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Shrimp Pizza</div><div class="menu-item-arabic">بيتزا جمبرى</div></div><div class="menu-item-price">216 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Meat Lovers Pizza</div><div class="menu-item-arabic">بيتزا ميت لافر</div></div><div class="menu-item-price">200 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pepperoni Pizza</div><div class="menu-item-arabic">بيتزا بيبرونى</div></div><div class="menu-item-price">153 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Lovers Pizza</div><div class="menu-item-arabic">بيتزا تشكن لافر</div></div><div class="menu-item-price">205 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken BBQ Pizza</div><div class="menu-item-arabic">بيتزا تشكن باربيكيو</div></div><div class="menu-item-price">184 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Texas Pizza</div><div class="menu-item-arabic">بيتزا تشكن تكساس</div></div><div class="menu-item-price">189 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chicken Ranch Pizza</div><div class="menu-item-arabic">بيتزا تشكن رانش</div></div><div class="menu-item-price">200 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Crispy Calzone Pizza</div><div class="menu-item-arabic">كالزونى كرسبى</div></div><div class="menu-item-price">252 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Meat Lovers Calzone Pizza</div><div class="menu-item-arabic">كالزونى ميت لافر</div></div><div class="menu-item-price">310 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Pasta</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Alfredo</div><div class="menu-item-arabic">الفريدو</div></div><div class="menu-item-price">168 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Meat Balls Spaghetti</div><div class="menu-item-arabic">اسباجتى كرات اللحم</div></div><div class="menu-item-price">163 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Steak Pasta</div><div class="menu-item-arabic">باستا ستيك</div></div><div class="menu-item-price">231 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Seafood Pasta</div><div class="menu-item-arabic">سى فود</div></div><div class="menu-item-price">252 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Negrisco</div><div class="menu-item-arabic">نجرسكو</div></div><div class="menu-item-price">184 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Shrimp Negrisco</div><div class="menu-item-arabic">نجرسكو جمبرى</div></div><div class="menu-item-price">263 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cordon Blue Pasta</div><div class="menu-item-arabic">باستا كوردن بلو</div></div><div class="menu-item-price">242 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mac Hot Dog</div><div class="menu-item-arabic">ماك هوت دوج</div></div><div class="menu-item-price">142 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pesto Pasta</div><div class="menu-item-arabic">باستا بيستو</div></div><div class="menu-item-price">147 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Smoked Pasta</div><div class="menu-item-arabic">باستا سموكد</div></div><div class="menu-item-price">195 EGP</div></div></div>
+            </div>
+
+            <!-- Breakfast -->
+            <div class="menu-category" data-category="breakfast">
+                <div class="menu-category-title"><h3>Breakfast</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cheese Hot Dog Croissant</div><div class="menu-item-arabic">تشيز هوت دوج كرواسو</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Smoked Beef Turkey Croissant</div><div class="menu-item-arabic">سموك بيف تركى كرواسو</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Nutella Croissant</div><div class="menu-item-arabic">نوتيلا كرواسو</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Nutella Banana Croissant</div><div class="menu-item-arabic">نوتيلا موز كرواسو</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Plain Omelette</div><div class="menu-item-arabic">اومليت سادة</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cheese Omelette</div><div class="menu-item-arabic">تشيز اومليت</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Spanish Omelette</div><div class="menu-item-arabic">اسبانش اومليت</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Club Sandwich</div><div class="menu-item-arabic">كلوب ساندوتش</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Oriental Breakfast</div><div class="menu-item-arabic">فطار شرقى</div></div><div class="menu-item-price">142 EGP</div></div></div>
+            </div>
+
+            <!-- Desserts -->
+            <div class="menu-category" data-category="desserts">
+                <div class="menu-category-title"><h3>Sundae</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Classic Ice Cream</div><div class="menu-item-arabic">ايس كريم كلاسيك</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Classic Sundae</div><div class="menu-item-arabic">صنداى كلاسيك</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lotus Sundae</div><div class="menu-item-arabic">صنداى لوتس</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Nutella Sundae</div><div class="menu-item-arabic">صنداى نوتيلا</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kinder Sundae</div><div class="menu-item-arabic">صنداى كيندر</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Fruit Salad</div><div class="menu-item-arabic">فروت سالاط</div></div><div class="menu-item-price">121 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Totti Frutti</div><div class="menu-item-arabic">توتى فروتى</div></div><div class="menu-item-price">137 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Waffle</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Dark Chocolate Waffle</div><div class="menu-item-arabic">وافل شيكولاته دارك</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">White Chocolate Waffle</div><div class="menu-item-arabic">وافل شيكولاته وايت</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Nutella Waffle</div><div class="menu-item-arabic">وافل نوتيلا</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Caramel Waffle</div><div class="menu-item-arabic">وافل كراميل</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lotus Waffle</div><div class="menu-item-arabic">وافل لوتس</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pistachio Waffle</div><div class="menu-item-arabic">وافل بيستاشيو</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kinder Waffle</div><div class="menu-item-arabic">وافل كيندر</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Four Seasons Waffle</div><div class="menu-item-arabic">وافل فورسيزون</div></div><div class="menu-item-price">126 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lotus Nutella Waffle</div><div class="menu-item-arabic">وافل لوتس نوتيلا</div></div><div class="menu-item-price">105 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>PanCakes</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Dark Chocolate PanCakes</div><div class="menu-item-arabic">بان كيك شيكولاته دارك</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">White Chocolate PanCakes</div><div class="menu-item-arabic">بان كيك شيكولاته وايت</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Caramel PanCakes</div><div class="menu-item-arabic">بان كيك كراميل</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Nutella PanCakes</div><div class="menu-item-arabic">بان كيك نوتيلا</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lotus PanCakes</div><div class="menu-item-arabic">بان كيك لوتس</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kinder PanCakes</div><div class="menu-item-arabic">بان كيك كيندر</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pistachio PanCakes</div><div class="menu-item-arabic">بان كيك بيستاشيو</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Four Seasons PanCakes</div><div class="menu-item-arabic">بان كيك فورسيزون</div></div><div class="menu-item-price">126 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lotus Nutella PanCakes</div><div class="menu-item-arabic">بان كيك لوتس ونوتيلا</div></div><div class="menu-item-price">105 EGP</div></div></div>
+            </div>
+
+            <!-- Drinks -->
+            <div class="menu-category" data-category="drinks">
+                <div class="menu-category-title"><h3>Espresso Based</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Espresso Single</div><div class="menu-item-arabic">اسبرسو سنجل</div></div><div class="menu-item-price">50 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Espresso Double</div><div class="menu-item-arabic">اسبرسو دبل</div></div><div class="menu-item-price">60 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Happy Espresso</div><div class="menu-item-arabic">هابى اسبرسو</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Machiatto</div><div class="menu-item-arabic">ميكانو</div></div><div class="menu-item-price">67 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cortado</div><div class="menu-item-arabic">كورتادو</div></div><div class="menu-item-price">69 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cappuccino</div><div class="menu-item-arabic">كابتشينو</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cappuccino With Flavor</div><div class="menu-item-arabic">كابتشينو فلفر</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Latte</div><div class="menu-item-arabic">لاتيه</div></div><div class="menu-item-price">69 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Latte With Flavor</div><div class="menu-item-arabic">لاتيه فلفر</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Spanish Latte</div><div class="menu-item-arabic">اسبانش لاتيه</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mocha</div><div class="menu-item-arabic">موكا</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Crazy Mocha</div><div class="menu-item-arabic">كريزى موكا</div></div><div class="menu-item-price">80 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Flat White</div><div class="menu-item-arabic">فلات وايت</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Nescafe</div><div class="menu-item-arabic">نسكافيه</div></div><div class="menu-item-price">69 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Coffee</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Turkish Coffee Single</div><div class="menu-item-arabic">قهوة تركى سنجل</div></div><div class="menu-item-price">36 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Turkish Coffee Double</div><div class="menu-item-arabic">قهوة تركى دبل</div></div><div class="menu-item-price">43 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">French Coffee</div><div class="menu-item-arabic">قهوة فرنساوى</div></div><div class="menu-item-price">55 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hazelnut Coffee</div><div class="menu-item-arabic">قهوة بندق</div></div><div class="menu-item-price">62 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Filter Coffee</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">V60</div><div class="menu-item-arabic">فى60</div></div><div class="menu-item-price">132 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cold Brew</div><div class="menu-item-arabic">كولد برو</div></div><div class="menu-item-price">132 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Ice Coffee</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Ice Latte</div><div class="menu-item-arabic">ايس لاتيه</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Ice Americano</div><div class="menu-item-arabic">ايس امريكانو</div></div><div class="menu-item-price">69 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Ice Spanish Latte</div><div class="menu-item-arabic">ايس اسبانش لاتيه</div></div><div class="menu-item-price">95 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Ice Mocha</div><div class="menu-item-arabic">ايس موكا</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Ice Mocha Caramel</div><div class="menu-item-arabic">ايس موكا كراميل</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Ice Cappuccino</div><div class="menu-item-arabic">ايس كابتشينو</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Ice Nutella</div><div class="menu-item-arabic">ايس نوتيلا</div></div><div class="menu-item-price">92 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Hot Drinks</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hot Caramel</div><div class="menu-item-arabic">هوت كراميل</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hot Chocolate</div><div class="menu-item-arabic">هوت شوكلت</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hot Oreo</div><div class="menu-item-arabic">هوت اوريو</div></div><div class="menu-item-price">80 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cinnamon</div><div class="menu-item-arabic">قرفة سادة</div></div><div class="menu-item-price">63 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cinnamon With Milk</div><div class="menu-item-arabic">قرفة حليب</div></div><div class="menu-item-price">69 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Anise</div><div class="menu-item-arabic">ينسون</div></div><div class="menu-item-price">37 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mint</div><div class="menu-item-arabic">نعناع</div></div><div class="menu-item-price">37 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hibiscus</div><div class="menu-item-arabic">كركديه</div></div><div class="menu-item-price">37 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Condrella</div><div class="menu-item-arabic">كوندريلا</div></div><div class="menu-item-price">69 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hot Cinder</div><div class="menu-item-arabic">هوت سيدر</div></div><div class="menu-item-price">69 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Shay Ahmed T</div><div class="menu-item-arabic">شاى احمد تى</div></div><div class="menu-item-price">34 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Fruit Tea</div><div class="menu-item-arabic">شاى فواكه</div></div><div class="menu-item-price">38 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Green Tea</div><div class="menu-item-arabic">شاى اخضر</div></div><div class="menu-item-price">34 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Milk Tea</div><div class="menu-item-arabic">شاى حليب</div></div><div class="menu-item-price">65 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Karak Tea</div><div class="menu-item-arabic">شاى كرك</div></div><div class="menu-item-price">55 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Sahlab</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Sahlab with Nuts</div><div class="menu-item-arabic">سحلب مكسرات</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Sahlab with Fruits</div><div class="menu-item-arabic">سحلب فواكه</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Sahlab with Chocolate</div><div class="menu-item-arabic">سحلب شوكلت</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Sahlab with Oreo</div><div class="menu-item-arabic">سحلب اوريو</div></div><div class="menu-item-price">95 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Juices</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lemon Juice</div><div class="menu-item-arabic">عصير ليمون</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lemon Mint Juice</div><div class="menu-item-arabic">عصير ليمون نعناع</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mango Juice</div><div class="menu-item-arabic">عصير مانجو</div></div><div class="menu-item-price">87 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Strawberry Juice</div><div class="menu-item-arabic">عصير فراولة</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Guava Juice</div><div class="menu-item-arabic">عصير جوافة</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Banana With Milk Juice</div><div class="menu-item-arabic">عصير موز باللبن</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Orange Juice</div><div class="menu-item-arabic">عصير برتقال</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Watermelon Juice</div><div class="menu-item-arabic">عصير بطيخ</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Dates With Milk Juice</div><div class="menu-item-arabic">عصير بلح باللبن</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pomegranate Juice</div><div class="menu-item-arabic">عصير رمان</div></div><div class="menu-item-price">74 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kiwi Juice</div><div class="menu-item-arabic">عصير كيوى</div></div><div class="menu-item-price">92 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Avocado Juice</div><div class="menu-item-arabic">عصير افوكادو</div></div><div class="menu-item-price">116 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Apple Juice</div><div class="menu-item-arabic">عصير تفاح</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Peach Juice</div><div class="menu-item-arabic">عصير خوخ</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pineapple Juice</div><div class="menu-item-arabic">عصير اناناس</div></div><div class="menu-item-price">74 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Smoothie</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Peach Smoothie</div><div class="menu-item-arabic">سموزى خوخ</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Passion Fruit Smoothie</div><div class="menu-item-arabic">سموزى باشون فروت</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Spanish Lemon Smoothie</div><div class="menu-item-arabic">سموزى اسبانش ليمون</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Espinato Smoothie</div><div class="menu-item-arabic">سموزى اسبيناتو</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kiwi Strawberry Smoothie</div><div class="menu-item-arabic">سموزى كيوى فراولة</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Blue Ocean Smoothie</div><div class="menu-item-arabic">سموزى بلواوشن</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cola Smoothie</div><div class="menu-item-arabic">سموزى كولا</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lemon Smoothie</div><div class="menu-item-arabic">ليمون</div></div><div class="menu-item-price">76 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lemon Mint Smoothie</div><div class="menu-item-arabic">ليمون نعناع</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mango Smoothie</div><div class="menu-item-arabic">مانجو</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Strawberry Smoothie</div><div class="menu-item-arabic">فراولة</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Blueberry Smoothie</div><div class="menu-item-arabic">بلوبيرى</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Watermelon Smoothie</div><div class="menu-item-arabic">بطيخ</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kiwi Smoothie</div><div class="menu-item-arabic">كيوى</div></div><div class="menu-item-price">92 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pineapple Smoothie</div><div class="menu-item-arabic">اناناس</div></div><div class="menu-item-price">84 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Milk Shakes</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Vanilla Milk Shake</div><div class="menu-item-arabic">ميلك شيك فانيليا</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chocolate Milk Shake</div><div class="menu-item-arabic">ميلك شيك شيكولاته</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Strawberry Milk Shake</div><div class="menu-item-arabic">ميلك شيك فراولة</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mango Milk Shake</div><div class="menu-item-arabic">ميلك شيك مانجو</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Nutella Milk Shake</div><div class="menu-item-arabic">ميلك شيك نوتيلا</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Blueberry Milk Shake</div><div class="menu-item-arabic">ميلك شيك بلوبيرى</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Oreo Milk Shake</div><div class="menu-item-arabic">ميلك شيك اوريو</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lotus Milk Shake</div><div class="menu-item-arabic">ميلك شيك لوتس</div></div><div class="menu-item-price">100 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Caramel Milk Shake</div><div class="menu-item-arabic">ميلك شيك كراميل</div></div><div class="menu-item-price">95 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pistachio Milk Shake</div><div class="menu-item-arabic">ميلك شيك بيستاشيو</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kinder Milk Shake</div><div class="menu-item-arabic">ميلك شيك كيندر</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Snickers Milk Shake</div><div class="menu-item-arabic">ميلك شيك سنيكرز</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Galaxy Milk Shake</div><div class="menu-item-arabic">ميلك شيك جالاكسى</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cheese Milk Shake</div><div class="menu-item-arabic">ميلك شيك تشيز</div></div><div class="menu-item-price">121 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Cocktail</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Florida</div><div class="menu-item-arabic">فلوريدا</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Rouge</div><div class="menu-item-arabic">روج</div></div><div class="menu-item-price">92 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pink Rose</div><div class="menu-item-arabic">بينك روز</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Green Line</div><div class="menu-item-arabic">جرين لاين</div></div><div class="menu-item-price">81 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Power Cocktail</div><div class="menu-item-arabic">باور كوكتيل</div></div><div class="menu-item-price">97 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Magic Green</div><div class="menu-item-arabic">ماجيك جرين</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mango Beach</div><div class="menu-item-arabic">مانجو بيتش</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Spanish Lemon</div><div class="menu-item-arabic">اسبانش ليمون</div></div><div class="menu-item-price">92 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mega</div><div class="menu-item-arabic">ميجا</div></div><div class="menu-item-price">92 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Energy</div><div class="menu-item-arabic">انرجى</div></div><div class="menu-item-price">97 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Espinato</div><div class="menu-item-arabic">اسبيناتو</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hercan</div><div class="menu-item-arabic">هيركان</div></div><div class="menu-item-price">97 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Simba</div><div class="menu-item-arabic">سمبا</div></div><div class="menu-item-price">90 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Frappuccino</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Chocolate Frappuccino</div><div class="menu-item-arabic">فرابتشينو شيكولاته</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Caramel Frappuccino</div><div class="menu-item-arabic">فرابتشينو كراميل</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Hazelnut Frappuccino</div><div class="menu-item-arabic">فرابتشينو بندق</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Coffee Frappuccino</div><div class="menu-item-arabic">فرابتشينو كوفى</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Lotus Frappuccino</div><div class="menu-item-arabic">فرابتشينو لوتس</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Nutella Frappuccino</div><div class="menu-item-arabic">فرابتشينو نوتيلا</div></div><div class="menu-item-price">102 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kinder Frappuccino</div><div class="menu-item-arabic">فرابتشينو كيندر</div></div><div class="menu-item-price">102 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Yogurt</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Honey Yogurt</div><div class="menu-item-arabic">زبادى عسل</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Fruit Juice Yogurt</div><div class="menu-item-arabic">زبادى فواكه عصير</div></div><div class="menu-item-price">90 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Fruit Pieces Yogurt</div><div class="menu-item-arabic">زبادى فواكه قطع</div></div><div class="menu-item-price">116 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Soft Drinks</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Mineral Water</div><div class="menu-item-arabic">مياة معدنية</div></div><div class="menu-item-price">13 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pepsi</div><div class="menu-item-arabic">بيبسى</div></div><div class="menu-item-price">42 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Diet Pepsi</div><div class="menu-item-arabic">بيبسى دايت</div></div><div class="menu-item-price">42 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Seven Up</div><div class="menu-item-arabic">سفن اب</div></div><div class="menu-item-price">42 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Merinda</div><div class="menu-item-arabic">ميرندا</div></div><div class="menu-item-price">42 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Fayrouz</div><div class="menu-item-arabic">فيروز</div></div><div class="menu-item-price">48 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Birell</div><div class="menu-item-arabic">بيريل</div></div><div class="menu-item-price">48 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Red Bull</div><div class="menu-item-arabic">ريدبول</div></div><div class="menu-item-price">79 EGP</div></div></div>
+
+                <div class="menu-category-title"><h3>Soda</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Classic Mojito</div><div class="menu-item-arabic">موخيتو كلاسيك</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Blueberry Mojito</div><div class="menu-item-arabic">موخيتو بلوبيرى</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Pineapple Mojito</div><div class="menu-item-arabic">موخيتو اناناس</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Strawberry Mojito</div><div class="menu-item-arabic">موخيتو فراولة</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Kiwi Mojito</div><div class="menu-item-arabic">موخيتو كيوى</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Passion Fruit Mojito</div><div class="menu-item-arabic">موخيتو باشون فروت</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Sun Shine</div><div class="menu-item-arabic">صن شاين</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Blue Hwaii</div><div class="menu-item-arabic">بلوهاواى</div></div><div class="menu-item-price">84 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Cherry Cola</div><div class="menu-item-arabic">شيرى كولا</div></div><div class="menu-item-price">79 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Redbul Mix</div><div class="menu-item-arabic">ريدبول ميكس</div></div><div class="menu-item-price">116 EGP</div></div></div>
+            </div>
+
+            <!-- Hookah -->
+            <div class="menu-category" data-category="hookah">
+                <div class="menu-category-title"><h3>Hookah</h3></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Special Hookah</div><div class="menu-item-arabic">شيشة سبيشال</div></div><div class="menu-item-price">125 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Maasel Hookah</div><div class="menu-item-arabic">شيشة معسل</div></div><div class="menu-item-price">45 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">French Hookah</div><div class="menu-item-arabic">شيشة فرنساوى</div></div><div class="menu-item-price">65 EGP</div></div></div>
+                <div class="menu-item"><div class="menu-item-header"><div><div class="menu-item-name">Alaaddin Hookah</div><div class="menu-item-arabic">شيشة علاء الدين</div></div><div class="menu-item-price">160 EGP</div></div></div>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- Gallery Section -->
+    <section class="gallery" id="gallery">
+        <div class="section-header reveal">
+            <div class="magic-stars">✦ ✦ ✦</div>
+            <h2>Magical Moments</h2>
+            <p>A glimpse into the enchanting world of Aladdin</p>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item reveal">
+                <img src="https://kimi-web-img.moonshot.cn/img/chengdu-expat.com/9cdba605a59beb165ef170c592ca492660698a70.jpg" alt="Hookah">
+                <div class="gallery-overlay"><h4>Premium Hookah</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&q=80" alt="Sundae & Waffle">
+                <div class="gallery-overlay"><h4>Sweet Delights</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80" alt="Ice Coffee">
+                <div class="gallery-overlay"><h4>Iced Perfection</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://kimi-web-img.moonshot.cn/img/espressoacademy.it/0a31b2e6d58381aa23300e7c44219408ff128e6b.jpg" alt="Espresso">
+                <div class="gallery-overlay"><h4>Artisan Coffee</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=600&q=80" alt="Tagines">
+                <div class="gallery-overlay"><h4>Traditional Tagines</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://kimi-web-img.moonshot.cn/img/www.julieskitchensf.com/702e2a98a41692172e78379bad414dbc2589e46b.jpg" alt="Chicken">
+                <div class="gallery-overlay"><h4>Chicken Specialties</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600&q=80" alt="Pasta">
+                <div class="gallery-overlay"><h4>Italian Pasta</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://kimi-web-img.moonshot.cn/img/www.bertuccis.com/c0f53c7eb2972250741f6cf79ccea9fef9a8ac40.jpg" alt="Pizza">
+                <div class="gallery-overlay"><h4>Stone Oven Pizza</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/142b763f100a5dde3c88f6da5f7fb96485d92db9.jpg" alt="Grills">
+                <div class="gallery-overlay"><h4>Charcoal Grills</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80" alt="Soup">
+                <div class="gallery-overlay"><h4>Warm Soups</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://kimi-web-img.moonshot.cn/img/cdn.loveandlemons.com/8dd95ed69a667b71d65cdaa4e51c31212061f5a1.jpg" alt="Appetizers">
+                <div class="gallery-overlay"><h4>Oriental Appetizers</h4></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=600&q=80" alt="Beef">
+                <div class="gallery-overlay"><h4>Premium Beef</h4></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Section -->
+    <section class="location" id="location">
+        <div class="section-header reveal">
+            <div class="magic-stars">✦ ✦ ✦</div>
+            <h2>Find the Magic</h2>
+            <p>Visit us and let your culinary adventure begin</p>
+        </div>
+        <div class="location-grid">
+            <div class="location-info reveal">
+                <h3>Visit Aladdin</h3>
+                <div class="location-detail">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <strong>Location</strong>
+                        <span>Egypt</span>
+                    </div>
+                </div>
+                <div class="location-detail">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <strong>Opening Hours</strong>
+                        <span>Daily: 10:00 AM - 2:00 AM</span>
+                    </div>
+                </div>
+                <div class="location-detail">
+                    <i class="fas fa-phone"></i>
+                    <div>
+                        <strong>Phone</strong>
+                        <span><a href="tel:+201099006246" style="color: var(--sand); text-decoration: none;">01099006246</a></span>
+                    </div>
+                </div>
+                <div class="location-detail">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <strong>Email</strong>
+                        <span>alooush-amro18@outlook.com</span>
+                    </div>
+                </div>
+                <a href="https://maps.app.goo.gl/nJg3cT8h9gyprSN89" target="_blank" class="btn btn-primary" style="margin-top: 1rem;">
+                    <i class="fas fa-directions"></i> Get Directions
+                </a>
+            </div>
+            <div class="map-container reveal">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3456.789!2d31.1234!3d29.9876!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjnCsDU5JzE1LjQiTiAzMcKwMDcnMjQuMiJF!5e0!3m2!1sen!2seg!4v1234567890" 
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="section-header reveal">
+            <div class="magic-stars">✦ ✦ ✦</div>
+            <h2>Make a Wish</h2>
+            <p>Get in touch for reservations and special events</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-form reveal">
+                <form action="https://formsubmit.co/alooush-amro18@outlook.com" method="POST">
+                    <input type="hidden" name="_subject" value="New Reservation - Aladdin Restaurant & Cafe">
+                    <input type="hidden" name="_template" value="table">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" name="name" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" name="phone" placeholder="Enter your phone">
+                    </div>
+                    <div class="form-group">
+                        <label>Reservation Date</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Guests</label>
+                        <input type="number" name="guests" placeholder="How many people?" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea name="message" rows="4" placeholder="Tell us about your visit or special requests..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="fas fa-paper-plane"></i> Send Reservation
+                    </button>
+                </form>
+            </div>
+            <div class="contact-info-side reveal">
+                <h3>Reserve Your Table</h3>
+                <p>Whether you're planning a romantic dinner, a family celebration, or a casual meetup with friends, Aladdin Restaurant & Cafe is the perfect destination. Our team is ready to make your experience truly magical.</p>
+                <p>For large groups and special events, we recommend booking in advance to ensure we can provide you with the best service possible.</p>
+                <div style="margin-top: 2rem;">
+                    <p style="color: var(--gold); font-weight: 600; margin-bottom: 0.5rem;"><i class="fas fa-phone"></i> Call Us</p>
+                    <p style="font-size: 1.2rem; color: var(--cream);"><a href="tel:+201099006246" style="color: var(--cream); text-decoration: none;">01099006246</a></p>
+                </div>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/share/1CeKYJ2DNw/?mibextid=wwXIfr" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/alaaddin.restaurant.cafe?igsh=N3RyOG4yaG05a3Ex" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/201099006246" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://www.tiktok.com/@alaaddin.restaura" target="_blank"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">
+            <img src="logo.jpeg" alt="Aladdin Logo">
+        </div>
+        <p class="gold-text" style="font-size: 1.5rem; margin-bottom: 0.5rem;">Aladdin Restaurant & Cafe</p>
+        <p>"Where Every Dish is a Wish Come True"</p>
+        <p style="margin-top: 1rem;"><i class="fas fa-phone"></i> <a href="tel:+201099006246" style="color: var(--gold); text-decoration: none;">01099006246</a></p>
+        <p style="margin-top: 1.5rem; font-size: 0.9rem;">© 2026 Aladdin Restaurant & Cafe. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1500);
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Menu Tabs
+        const menuTabs = document.querySelectorAll('.menu-tab');
+        const menuCategories = document.querySelectorAll('.menu-category');
+
+        menuTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                menuTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                const category = tab.dataset.category;
+                menuCategories.forEach(cat => {
+                    if (category === 'all') {
+                        cat.classList.add('active');
+                    } else {
+                        cat.classList.remove('active');
+                        if (cat.dataset.category === category) {
+                            cat.classList.add('active');
+                        }
+                    }
+                });
+            });
+        });
+
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Magic Canvas Background
+        const canvas = document.getElementById('magicCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.life = Math.random() * 100 + 100;
+                this.hue = Math.random() > 0.8 ? 45 : 220;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life--;
+
+                if (this.life <= 0 || this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 80%, 60%, ${this.opacity})`;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 80%, 60%, ${this.opacity * 0.1})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 100; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            const gradient = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, width);
+            gradient.addColorStop(0, 'rgba(30, 58, 95, 0.1)');
+            gradient.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Floating particles in hero
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 20; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDelay = Math.random() * 15 + 's';
+            p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(p);
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
